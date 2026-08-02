@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Sign In | CaratLens MyLocker{% endblock %}
+{% block content %}
+<div class="cl-auth-shell">
+  <div class="cl-auth-visual">
+    <div class="cl-auth-visual-content">
+      <div class="brand">
+        <span class="brand-mark">CaratLens</span>
+        <span class="brand-sub">MyLocker</span>
+      </div>
+      <p class="cl-auth-tagline">Where every purchase becomes part of <em>your journey.</em></p>
+      <p style="color:var(--clr-mist-light); font-size:.9rem; margin-top:1.6rem; line-height:1.7; max-width:360px;">
+        Your personal digital jewellery portfolio — automatically curated the moment you purchase,
+        continuously tracked, and quietly kept in touch with what matters to you.
+      </p>
+    </div>
+  </div>
+
+  <div class="cl-auth-form-side">
+    <div class="cl-auth-card cl-fade-in">
+      <h1>Welcome back</h1>
+      <p class="cl-auth-lead">Sign in to view your MyLocker.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="cl-alert cl-alert-{{ 'error' if category == 'error' else category }}">
+              <i class="bi {{ 'bi-check-circle' if category == 'success' else ('bi-exclamation-triangle' if category == 'error' else 'bi-info-circle') }}"></i>
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+        <div class="cl-form-group">
+          <label class="cl-label" for="email">Email address</label>
+          <input class="cl-input" type="email" id="email" name="email" placeholder="you@example.com" required>
+        </div>
+        <div class="cl-form-group">
+          <label class="cl-label" for="password">Password</label>
+          <input class="cl-input" type="password" id="password" name="password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="cl-btn cl-btn-primary cl-btn-block">Sign In</button>
+      </form>
+
+      <div class="cl-auth-switch">
+        Don't have an account? <a href="{{ url_for('auth.signup') }}">Create Account</a>
+      </div>
+
+      <div class="cl-demo-hint">
+        <strong>Demo credentials</strong> — Customer: customer@caratlens.com / customer123
+        &nbsp;·&nbsp; Admin: admin@caratlens.com / admin123
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

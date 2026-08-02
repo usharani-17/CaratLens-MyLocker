@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}CaratLens | MyLocker{% endblock %}</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<nav class="cl-nav">
+  <a href="{{ url_for('admin.dashboard') if current_user.is_admin() else url_for('customer.dashboard') }}" class="brand">
+    <span class="brand-mark">CaratLens</span>
+    <span class="brand-sub">MyLocker</span>
+  </a>
+
+  <button class="cl-mobile-toggle" aria-label="Toggle navigation"><i class="bi bi-list"></i></button>
+
+  <div class="cl-nav-links">
+    {% if current_user.is_admin() %}
+      <a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if request.endpoint == 'admin.dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('admin.new_purchase') }}" class="{{ 'active' if request.endpoint == 'admin.new_purchase' }}">Add Purchase</a>
+      <a href="{{ url_for('admin.customers') }}" class="{{ 'active' if request.endpoint in ['admin.customers','admin.customer_portfolio'] }}">Customers</a>
+      <a href="{{ url_for('admin.locker_records') }}" class="{{ 'active' if request.endpoint == 'admin.locker_records' }}">Locker Records</a>
+      <a href="{{ url_for('admin.gold_rate') }}" class="{{ 'active' if request.endpoint == 'admin.gold_rate' }}">Gold Rate</a>
+      <a href="{{ url_for('admin.notifications_manager') }}" class="{{ 'active' if request.endpoint == 'admin.notifications_manager' }}">Notifications</a>
+    {% else %}
+      <a href="{{ url_for('customer.dashboard') }}" class="{{ 'active' if request.endpoint == 'customer.dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('customer.my_locker') }}" class="{{ 'active' if request.endpoint in ['customer.my_locker','customer.item_detail'] }}">MyLocker</a>
+      <a href="{{ url_for('customer.recommendations') }}" class="{{ 'active' if request.endpoint == 'customer.recommendations' }}">For You</a>
+      <a href="{{ url_for('customer.notifications') }}" class="{{ 'active' if request.endpoint == 'customer.notifications' }}">Notifications</a>
+      <a href="{{ url_for('customer.profile') }}" class="{{ 'active' if request.endpoint == 'customer.profile' }}">Profile</a>
+    {% endif %}
+  </div>
+
+  <div class="cl-nav-user">
+    <div class="cl-nav-avatar">{{ current_user.name[0]|upper }}</div>
+    <a href="{{ url_for('auth.logout') }}" class="cl-signout"><i class="bi bi-box-arrow-right"></i> Sign Out</a>
+  </div>
+</nav>
+{% endif %}
+
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="cl-page" style="padding-bottom:0; max-width:1180px; margin:0 auto; padding-top:1.4rem;">
+        {% for category, message in messages %}
+          <div class="cl-alert cl-alert-{{ 'error' if category == 'error' else category }}">
+            <i class="bi {{ 'bi-check-circle' if category == 'success' else ('bi-exclamation-triangle' if category == 'error' else 'bi-info-circle') }}"></i>
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+{% if current_user.is_authenticated %}
+<footer class="cl-footer">
+  <span class="brand-mark" style="color:var(--clr-gold-deep);">CaratLens</span>
+  <div class="cl-mt-1">MyLocker — Your Jewellery. Your Value. Your Story. &copy; {{ current_year }}</div>
+</footer>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

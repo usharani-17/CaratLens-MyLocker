@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Customers | CaratLens Admin{% endblock %}
+{% block content %}
+<div class="cl-page">
+  <div class="cl-page-header">
+    <div class="cl-eyebrow">CaratLens · Admin</div>
+    <h1 class="cl-title">Customers</h1>
+    <p class="cl-subtitle">Registered customers and their MyLocker portfolios.</p>
+  </div>
+
+  <form method="GET" class="cl-toolbar">
+    <input class="cl-input" style="max-width:320px;" type="text" name="q" value="{{ search }}" placeholder="Search by name or email...">
+    <button type="submit" class="cl-btn cl-btn-outline cl-btn-sm">Search</button>
+  </form>
+
+  {% if customers %}
+  <div class="cl-table-wrap">
+    <table class="cl-table">
+      <thead>
+        <tr>
+          <th>Name</th><th>Email</th><th>Pieces</th><th>Purchase Value</th><th>Current Value</th><th>Joined</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td>{{ c.name }}</td>
+          <td>{{ c.email }}</td>
+          <td>{{ c.jewellery_items.count() }}</td>
+          <td>₹{{ '{:,.0f}'.format(c.portfolio_purchase_value) }}</td>
+          <td>₹{{ '{:,.0f}'.format(c.portfolio_current_value) }}</td>
+          <td>{{ c.created_at.strftime('%d %b %Y') }}</td>
+          <td><a href="{{ url_for('admin.customer_portfolio', customer_id=c.id) }}" class="cl-btn cl-btn-outline cl-btn-sm">View Portfolio</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="cl-empty">
+    <i class="bi bi-people"></i>
+    <h3>No customers found</h3>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

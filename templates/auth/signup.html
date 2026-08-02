@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Create Account | CaratLens MyLocker{% endblock %}
+{% block content %}
+<div class="cl-auth-shell">
+  <div class="cl-auth-visual">
+    <div class="cl-auth-visual-content">
+      <div class="brand">
+        <span class="brand-mark">CaratLens</span>
+        <span class="brand-sub">MyLocker</span>
+      </div>
+      <p class="cl-auth-tagline">Your jewellery. <em>Your value.</em> Your story.</p>
+      <p style="color:var(--clr-mist-light); font-size:.9rem; margin-top:1.6rem; line-height:1.7; max-width:360px;">
+        Create your account today. The next time you purchase from CaratLane, your piece
+        will appear in your MyLocker automatically — nothing to upload, nothing to enter.
+      </p>
+    </div>
+  </div>
+
+  <div class="cl-auth-form-side">
+    <div class="cl-auth-card cl-fade-in">
+      <h1>Create your account</h1>
+      <p class="cl-auth-lead">Set up MyLocker in under a minute.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="cl-alert cl-alert-{{ 'error' if category == 'error' else category }}">
+              <i class="bi {{ 'bi-check-circle' if category == 'success' else ('bi-exclamation-triangle' if category == 'error' else 'bi-info-circle') }}"></i>
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.signup') }}" novalidate>
+        <div class="cl-form-group">
+          <label class="cl-label" for="name">Full name</label>
+          <input class="cl-input" type="text" id="name" name="name" value="{{ name or '' }}" placeholder="Usha Rani" required>
+        </div>
+        <div class="cl-form-group">
+          <label class="cl-label" for="email">Email address</label>
+          <input class="cl-input" type="email" id="email" name="email" value="{{ email or '' }}" placeholder="you@example.com" required>
+        </div>
+        <div class="cl-form-group">
+          <label class="cl-label" for="password">Password</label>
+          <input class="cl-input" type="password" id="password" name="password" placeholder="At least 6 characters" required>
+        </div>
+        <div class="cl-form-group">
+          <label class="cl-label" for="confirm_password">Confirm password</label>
+          <input class="cl-input" type="password" id="confirm_password" name="confirm_password" placeholder="Re-enter password" required>
+        </div>
+        <button type="submit" class="cl-btn cl-btn-primary cl-btn-block">Create Account</button>
+      </form>
+
+      <div class="cl-auth-switch">
+        Already have an account? <a href="{{ url_for('auth.login') }}">Sign In</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

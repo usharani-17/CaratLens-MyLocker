@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Notifications | CaratLens MyLocker{% endblock %}
+{% block content %}
+<div class="cl-page">
+  <div class="cl-page-header">
+    <div class="cl-eyebrow">CaratLens</div>
+    <h1 class="cl-title">Notifications</h1>
+    <p class="cl-subtitle">Value updates, reminders, and insights based on your MyLocker collection.</p>
+  </div>
+
+  {% if notifications %}
+    {% for n in notifications %}
+    <div class="cl-notif-card">
+      <div class="cl-notif-icon"><i class="bi {{ n.icon }}"></i></div>
+      <div style="flex:1;">
+        <div class="cl-notif-type">{{ n.type.replace('_',' ') }}</div>
+        <div>{{ n.message }}</div>
+        <div class="cl-notif-time">{{ n.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+      </div>
+      {% if n.item_id %}
+      <a href="{{ url_for('customer.item_detail', item_id=n.item_id) }}" class="cl-btn cl-btn-outline cl-btn-sm" style="align-self:center;">View</a>
+      {% endif %}
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="cl-empty">
+    <i class="bi bi-bell"></i>
+    <h3>You're all caught up</h3>
+    <p>New updates about your jewellery will appear here.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

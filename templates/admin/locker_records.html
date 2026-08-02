@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_status_macros.html" import status_badge %}
+{% block title %}Locker Records | CaratLens Admin{% endblock %}
+{% block content %}
+<div class="cl-page">
+  <div class="cl-page-header">
+    <div class="cl-eyebrow">CaratLens · Admin</div>
+    <h1 class="cl-title">{{ 'Locker Records — ' + customer.name if customer else 'Locker Records' }}</h1>
+    <p class="cl-subtitle">Complete view of every jewellery record across MyLocker.</p>
+  </div>
+
+  {% if not customer %}
+  <form method="GET" class="cl-toolbar">
+    <div class="cl-flex cl-gap-1">
+      <input class="cl-input" style="max-width:280px;" type="text" name="q" value="{{ search }}" placeholder="Search jewellery, order ID, customer...">
+      <select class="cl-select" style="width:auto;" name="category" onchange="this.form.submit()">
+        {% for cat in categories %}
+          <option value="{{ cat }}" {{ 'selected' if cat == active_category }}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="cl-btn cl-btn-outline cl-btn-sm">Search</button>
+  </form>
+  {% else %}
+  <a href="{{ url_for('admin.customers') }}" class="cl-subtitle" style="display:inline-flex; gap:.4rem; margin-bottom:1rem;"><i class="bi bi-arrow-left"></i> Back to Customers</a>
+  {% endif %}
+
+  {% if records %}
+  <div class="cl-table-wrap">
+    <table class="cl-table">
+      <thead>
+        <tr>
+          <th>Customer</th><th>Order ID</th><th>Jewellery</th><th>Category</th><th>Weight</th><th>Purity</th>
+          <th>Purchase Price</th><th>Purchase Date</th><th>Status</th><th>Added By</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in records %}
+        <tr>
+          <td>{{ item.customer.name }}</td>
+          <td>{{ item.order_id }}</td>
+          <td>{{ item.name }}</td>
+          <td>{{ item.category }}</td>
+          <td>{{ item.weight_grams }}g</td>
+          <td>{{ item.purity }}</td>
+          <td>₹{{ '{:,.0f}'.format(item.purchase_price) }}</td>
+          <td>{{ item.purchase_date.strftime('%d %b %Y') }}</td>
+          <td>{{ status_badge(item) }}</td>
+          <td>{{ item.added_by.name if item.added_by else '—' }}</td>
+          <td>
+            {% if not item.is_verified %}
+            <form method="POST" action="{{ url_for('admin.verify_purchase', item_id=item.id) }}">
+              <button type="submit" class="cl-btn cl-btn-outline cl-btn-sm"><i class="bi bi-patch-check"></i> Mark Verified</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="cl-empty">
+    <i class="bi bi-archive"></i>
+    <h3>No records found</h3>
+    <p>Purchases added through "Add Purchase" will appear here.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

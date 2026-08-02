@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "_status_macros.html" import status_badge, status_tracker, trace_log, insurance_card %}
+{% block title %}{{ item.name }} | CaratLens MyLocker{% endblock %}
+{% block content %}
+<div class="cl-page">
+  <a href="{{ url_for('customer.my_locker') }}" class="cl-subtitle" style="display:inline-flex; align-items:center; gap:.4rem; margin-bottom:1.2rem;">
+    <i class="bi bi-arrow-left"></i> Back to MyLocker
+  </a>
+
+  <div style="display:grid; grid-template-columns:1fr 1.3fr; gap:2rem;" class="item-detail-grid">
+    <div>
+      <div class="cl-item-image" style="height:340px; border-radius:var(--radius-lg); box-shadow:var(--shadow-card);">
+        {% if item.image_url %}
+          <img src="{{ url_for('static', filename=item.image_url) }}" alt="{{ item.name }}" style="border-radius:var(--radius-lg);">
+        {% else %}
+          <i class="bi bi-gem" style="font-size:3rem;"></i>
+        {% endif %}
+      </div>
+    </div>
+
+    <div>
+      <div class="cl-flex cl-gap-1" style="align-items:center;">
+        <div class="cl-item-category">{{ item.category }}</div>
+        {{ status_badge(item) }}
+      </div>
+      <h1 class="cl-title" style="margin-top:.2rem;">{{ item.name }}</h1>
+
+      <div class="cl-stat-grid" style="grid-template-columns:repeat(2, 1fr);">
+        <div class="cl-stat-card">
+          <div class="cl-stat-label">Purchase Value</div>
+          <div class="cl-stat-value">₹{{ '{:,.0f}'.format(item.purchase_price) }}</div>
+        </div>
+        <div class="cl-stat-card">
+          <div class="cl-stat-label">Estimated Current Value</div>
+          <div class="cl-stat-value">₹{{ '{:,.0f}'.format(item.current_value) }}</div>
+          <div class="cl-stat-delta {{ 'up' if item.value_change >= 0 else 'down' }}">
+            {{ '+' if item.value_change >= 0 else '' }}₹{{ '{:,.0f}'.format(item.value_change) }} ({{ '{:+.1f}'.format(item.value_change_percent) }}%)
+          </div>
+        </div>
+      </div>
+
+      <div class="cl-section-card">
+        <div class="cl-section-title">Purchase Details</div>
+        <table style="width:100%; font-size:.88rem;">
+          <tr><td style="color:var(--clr-mist); padding:.4rem 0;">Order ID</td><td style="text-align:right; font-weight:600;">{{ item.order_id }}</td></tr>
+          <tr><td style="color:var(--clr-mist); padding:.4rem 0;">Purity</td><td style="text-align:right; font-weight:600;">{{ item.purity }}</td></tr>
+          <tr><td style="color:var(--clr-mist); padding:.4rem 0;">Weight</td><td style="text-align:right; font-weight:600;">{{ item.weight_grams }}g</td></tr>
+          <tr><td style="color:var(--clr-mist); padding:.4rem 0;">Purchase Date</td><td style="text-align:right; font-weight:600;">{{ item.purchase_date.strftime('%d %B %Y') }}</td></tr>
+        </table>
+      </div>
+
+      <p style="font-size:.78rem; color:var(--clr-mist); font-style:italic;">
+        Estimated current value is calculated from weight, purity, and the latest gold rate. This is an
+        indicative estimate, not a guaranteed resale or buy-back price.
+      </p>
+    </div>
+  </div>
+
+  <div class="cl-section-card cl-mt-2">
+    <div class="cl-section-title">Order Tracking</div>
+    <p class="cl-subtitle" style="margin-top:-.4rem;">Trace exactly where this piece is in its CaratLane journey.</p>
+    {{ status_tracker(item) }}
+    {{ trace_log(item) }}
+  </div>
+
+  <div class="cl-section-card">
+    <div class="cl-toolbar" style="margin-bottom:0;">
+      <div class="cl-section-title" style="margin-bottom:0;">Insurance Readiness Score</div>
+      <a href="{{ url_for('customer.insurance_report_pdf', item_id=item.id) }}" class="cl-btn cl-btn-dark cl-btn-sm">
+        <i class="bi bi-file-earmark-arrow-down"></i> Download PDF Report
+      </a>
+    </div>
+    <p class="cl-subtitle" style="margin-top:.6rem;">
+      A quick indicator of how well-documented this piece is for insurance purposes,
+      based on the records CaratLane already holds for it.
+    </p>
+    {{ insurance_card(insurance_report) }}
+  </div>
+
+  <div class="cl-section-card">
+    <div class="cl-section-title">Value History</div>
+    {% if chart_values|length > 1 %}
+      <div style="height:280px;">
+        <canvas id="valueHistoryChart"
+                data-labels="{{ chart_labels|tojson }}"
+                data-values="{{ chart_values|tojson }}"></canvas>
+      </div>
+    {% else %}
+      <p class="cl-subtitle">Value history builds up over time as the gold rate updates. Check back soon to see your trend.</p>
+    {% endif %}
+  </div>
+
+  <div class="cl-section-card">
+    <div class="cl-section-title">Care & Activity</div>
+    {% if related_notifications %}
+      {% for n in related_notifications %}
+      <div class="cl-notif-card" style="box-shadow:none; border:1px solid rgba(20,18,15,.06);">
+        <div class="cl-notif-icon"><i class="bi {{ n.icon }}"></i></div>
+        <div>
+          <div class="cl-notif-type">{{ n.type.replace('_',' ') }}</div>
+          <div>{{ n.message }}</div>
+          <div class="cl-notif-time">{{ n.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="cl-subtitle">No activity yet for this piece.</p>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+@media (max-width: 860px){ .item-detail-grid{ grid-template-columns:1fr !important; } }
+</style>
+{% endblock %}

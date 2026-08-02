@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}For You | CaratLens MyLocker{% endblock %}
+{% block content %}
+<div class="cl-page">
+  <div class="cl-page-header">
+    <div class="cl-eyebrow">CaratLens</div>
+    <h1 class="cl-title">Curated For You</h1>
+    <p class="cl-subtitle">Personalized suggestions based on the pieces already in your MyLocker.</p>
+  </div>
+
+  {% for rec in recommendations %}
+  <div class="cl-rec-card">
+    <span class="cl-rec-tag">{{ rec.tag }}</span>
+    <div class="cl-rec-title">{{ rec.title }}</div>
+    <div class="cl-rec-message">{{ rec.message }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

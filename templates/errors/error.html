@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} | CaratLens MyLocker{% endblock %}
+{% block content %}
+<div class="cl-page cl-text-center" style="padding-top:6rem;">
+  <div class="brand cl-text-center" style="justify-content:center; display:flex;">
+    <span class="brand-mark on-light" style="color:var(--clr-gold-deep);">CaratLens</span>
+  </div>
+  <div style="font-family:var(--font-display); font-size:5rem; color:var(--clr-gold); margin:1rem 0 0;">{{ code }}</div>
+  <h1 class="cl-title" style="justify-content:center;">Something's not quite right</h1>
+  <p class="cl-subtitle" style="margin:0 auto 2rem;">{{ message }}</p>
+  <a href="{{ url_for('auth.login') }}" class="cl-btn cl-btn-dark">Return to Sign In</a>
+</div>
+{% endblock %}

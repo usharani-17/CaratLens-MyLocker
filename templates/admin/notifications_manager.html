@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Notifications | CaratLens Admin{% endblock %}
+{% block content %}
+<div class="cl-page">
+  <div class="cl-page-header">
+    <div class="cl-eyebrow">CaratLens · Admin</div>
+    <h1 class="cl-title">Notification Activity</h1>
+    <p class="cl-subtitle">All engagement notifications generated across every customer's MyLocker.</p>
+  </div>
+
+  {% if notifications %}
+  <div class="cl-table-wrap">
+    <table class="cl-table">
+      <thead><tr><th>Customer</th><th>Type</th><th>Message</th><th>Read</th><th>Sent</th></tr></thead>
+      <tbody>
+        {% for n in notifications %}
+        <tr>
+          <td>{{ n.customer.name }}</td>
+          <td><i class="bi {{ n.icon }}"></i> {{ n.type.replace('_',' ')|title }}</td>
+          <td>{{ n.message }}</td>
+          <td>{{ 'Yes' if n.is_read else 'No' }}</td>
+          <td>{{ n.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="cl-empty">
+    <i class="bi bi-bell"></i>
+    <h3>No notifications yet</h3>
+    <p>Notifications are generated automatically as purchases and value changes occur.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

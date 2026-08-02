@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_status_macros.html" import status_badge %}
+{% block title %}Admin Dashboard | CaratLens{% endblock %}
+{% block content %}
+<div class="cl-page">
+  <div class="cl-page-header">
+    <div class="cl-eyebrow">CaratLens · Admin</div>
+    <h1 class="cl-title">Admin Dashboard</h1>
+    <p class="cl-subtitle">Manage customer purchases and keep MyLocker portfolios current.</p>
+  </div>
+
+  <div class="cl-stat-grid">
+    <div class="cl-stat-card">
+      <div class="cl-stat-label">Total Customers</div>
+      <div class="cl-stat-value">{{ total_customers }}</div>
+    </div>
+    <div class="cl-stat-card">
+      <div class="cl-stat-label">Total Locker Records</div>
+      <div class="cl-stat-value">{{ total_records }}</div>
+    </div>
+    <div class="cl-stat-card">
+      <div class="cl-stat-label">Total Purchase Value</div>
+      <div class="cl-stat-value">₹{{ '{:,.0f}'.format(total_purchase_value) }}</div>
+    </div>
+    <div class="cl-stat-card">
+      <div class="cl-stat-label">Current Gold Rate</div>
+      <div class="cl-stat-value">₹{{ '{:,.0f}'.format(gold_rate.rate_per_gram) }}/g</div>
+    </div>
+  </div>
+
+  <div class="cl-action-grid">
+    <a href="{{ url_for('admin.new_purchase') }}" class="cl-action-card"><i class="bi bi-bag-plus"></i><span>Add Purchase</span></a>
+    <a href="{{ url_for('admin.customers') }}" class="cl-action-card"><i class="bi bi-people"></i><span>View Customers</span></a>
+    <a href="{{ url_for('admin.locker_records') }}" class="cl-action-card"><i class="bi bi-archive"></i><span>Locker Records</span></a>
+    <a href="{{ url_for('admin.gold_rate') }}" class="cl-action-card"><i class="bi bi-currency-exchange"></i><span>Manage Gold Rate</span></a>
+    <a href="{{ url_for('admin.notifications_manager') }}" class="cl-action-card"><i class="bi bi-bell"></i><span>Notifications</span></a>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:1.5rem;" class="admin-dash-grid">
+    <div class="cl-section-card">
+      <div class="cl-section-title">Recent Purchases</div>
+      {% if recent_purchases %}
+      <div class="cl-table-wrap" style="box-shadow:none; border:none;">
+        <table class="cl-table">
+          <thead><tr><th>Jewellery</th><th>Customer</th><th>Value</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for item in recent_purchases %}
+            <tr>
+              <td>{{ item.name }}</td>
+              <td>{{ item.customer.name }}</td>
+              <td>₹{{ '{:,.0f}'.format(item.purchase_price) }}</td>
+              <td>{{ status_badge(item) }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="cl-subtitle">No purchases recorded yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="cl-section-card">
+      <div class="cl-section-title">Recent Notifications Sent</div>
+      {% if recent_notifications %}
+        {% for n in recent_notifications %}
+        <div class="cl-notif-card" style="box-shadow:none; border:1px solid rgba(20,18,15,.06); padding:.8rem 1rem;">
+          <div class="cl-notif-icon" style="width:34px; height:34px;"><i class="bi {{ n.icon }}" style="font-size:.85rem;"></i></div>
+          <div>
+            <div style="font-size:.82rem;">{{ n.message }}</div>
+            <div class="cl-notif-time">{{ n.created_at.strftime('%d %b, %I:%M %p') }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+      <p class="cl-subtitle">No notifications sent yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<style>
+@media (max-width: 880px){ .admin-dash-grid{ grid-template-columns:1fr !important; } }
+</style>
+{% endblock %}

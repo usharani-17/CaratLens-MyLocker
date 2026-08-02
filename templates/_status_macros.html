@@ -1,0 +1,81 @@
+{% macro status_badge(item) %}
+  {% set slug = item.status.lower().replace(' ', '-') %}
+  {% set icon = item.STATUS_ICONS.get(item.status, 'bi-circle') %}
+  <span class="cl-status-badge status-{{ slug }}"><i class="bi {{ icon }}"></i> {{ item.status }}</span>
+{% endmacro %}
+
+{% macro status_tracker(item) %}
+  {% set stages = item.STATUS_STAGES %}
+  {% set idx = item.status_index %}
+  {% set fill_pct = (idx / (stages|length - 1) * 100) if stages|length > 1 else 0 %}
+  {% set history = item.status_history %}
+  <div class="cl-tracker">
+    <div class="cl-tracker-line"></div>
+    <div class="cl-tracker-line-fill" style="width: {{ fill_pct }}%;"></div>
+    {% for stage in stages %}
+      {% set stage_idx = loop.index0 %}
+      {% set event = history | selectattr('status', 'equalto', stage) | list | last %}
+      <div class="cl-tracker-step {{ 'done' if stage_idx < idx else ('current' if stage_idx == idx else '') }}">
+        <div class="cl-tracker-dot">
+          {% if stage_idx <= idx %}<i class="bi bi-check-lg"></i>{% else %}{{ stage_idx + 1 }}{% endif %}
+        </div>
+        <div class="cl-tracker-label">{{ stage }}</div>
+        {% if event %}<div class="cl-tracker-time">{{ event.created_at.strftime('%d %b, %I:%M %p') }}</div>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro trace_log(item) %}
+  <div class="cl-trace-log">
+    {% for event in item.status_history %}
+    <div class="cl-trace-item">
+      <div class="cl-trace-dot"></div>
+      <div>
+        <strong>{{ event.status }}</strong> — {{ event.note or 'Status updated.' }}
+        <div class="cl-tracker-time">
+          {{ event.created_at.strftime('%d %b %Y, %I:%M %p') }}
+          {% if event.updated_by %} &middot; by {{ event.updated_by.name }}{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro insurance_card(report) %}
+  <div class="cl-insurance-layout">
+    <div style="text-align:center;">
+      <div class="cl-score-ring" style="--pct: {{ report.score }}; --ring-color: {{ 'var(--clr-success)' if report.tier == 'ready' else ('var(--clr-gold)' if report.tier == 'nearly' else 'var(--clr-error)') }};">
+        <div class="cl-score-ring-inner">
+          <div class="cl-score-number">{{ report.score }}</div>
+          <div class="cl-score-max">/ 100</div>
+        </div>
+      </div>
+    </div>
+    <div class="cl-check-list">
+      <span class="cl-tier-badge tier-{{ report.tier }}">
+        <i class="bi {{ 'bi-shield-check' if report.tier == 'ready' else ('bi-shield-exclamation' if report.tier == 'nearly' else 'bi-shield-x') }}"></i>
+        {{ report.tier_label }} &middot; {{ report.met_count }}/{{ report.total }} criteria met
+      </span>
+      {% for c in report.criteria %}
+      <div class="cl-check-item">
+        <div class="cl-check-icon {{ 'met' if c.met else 'unmet' }}">
+          <i class="bi {{ 'bi-check-lg' if c.met else 'bi-dash' }}"></i>
+        </div>
+        <div>
+          <div class="cl-check-label">{{ c.label }}</div>
+          <div class="cl-check-hint">{{ c.hint }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro insurance_mini_badge(report) %}
+  <span class="cl-mini-tier tier-{{ report.tier }}">
+    <i class="bi {{ 'bi-shield-check' if report.tier == 'ready' else ('bi-shield-exclamation' if report.tier == 'nearly' else 'bi-shield-x') }}"></i>
+    {{ report.score }}/100
+  </span>
+{% endmacro %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Add Purchase | CaratLens Admin{% endblock %}
+{% block content %}
+<div class="cl-page">
+  <div class="cl-page-header">
+    <div class="cl-eyebrow">CaratLens · Admin</div>
+    <h1 class="cl-title">Add Purchase to MyLocker</h1>
+    <p class="cl-subtitle">
+      Record a confirmed jewellery purchase. It will be linked to the customer and appear
+      in their MyLocker automatically — this simulates integration with CaratLane's order system.
+    </p>
+  </div>
+
+  <div class="cl-section-card" style="max-width:680px;">
+    <form method="POST" action="{{ url_for('admin.new_purchase') }}" enctype="multipart/form-data" novalidate>
+      <div class="cl-form-group">
+        <label class="cl-label" for="customer_id">Customer</label>
+        <select class="cl-select" id="customer_id" name="customer_id" required>
+          <option value="" disabled selected>Select customer</option>
+          {% for c in customers %}
+            <option value="{{ c.id }}" {{ 'selected' if form.get('customer_id')|string == c.id|string }}>{{ c.name }} — {{ c.email }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="cl-form-group">
+          <label class="cl-label" for="order_id">Order ID</label>
+          <input class="cl-input" type="text" id="order_id" name="order_id" value="{{ form.get('order_id','') }}" placeholder="CL10001" required>
+        </div>
+        <div class="cl-form-group">
+          <label class="cl-label" for="category">Category</label>
+          <select class="cl-select" id="category" name="category">
+            {% for cat in categories %}
+              <option value="{{ cat }}" {{ 'selected' if form.get('category') == cat }}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="cl-form-group">
+        <label class="cl-label" for="name">Jewellery Name</label>
+        <input class="cl-input" type="text" id="name" name="name" value="{{ form.get('name','') }}" placeholder="Gold Necklace" required>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="cl-form-group">
+          <label class="cl-label" for="weight_grams">Weight (grams)</label>
+          <input class="cl-input" type="number" step="0.01" id="weight_grams" name="weight_grams" value="{{ form.get('weight_grams','') }}" placeholder="20" required>
+        </div>
+        <div class="cl-form-group">
+          <label class="cl-label" for="purity">Purity</label>
+          <select class="cl-select" id="purity" name="purity">
+            {% for p in purities %}
+              <option value="{{ p }}" {{ 'selected' if form.get('purity') == p }}>{{ p }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="cl-form-group">
+          <label class="cl-label" for="purchase_price">Purchase Price (₹)</label>
+          <input class="cl-input" type="number" step="0.01" id="purchase_price" name="purchase_price" value="{{ form.get('purchase_price','') }}" placeholder="120000" required>
+        </div>
+        <div class="cl-form-group">
+          <label class="cl-label" for="purchase_date">Purchase Date</label>
+          <input class="cl-input" type="date" id="purchase_date" name="purchase_date" value="{{ form.get('purchase_date','') }}" required>
+        </div>
+      </div>
+
+      <div class="cl-form-group">
+        <label class="cl-label" for="image">Product Image</label>
+        <label class="cl-file-drop" id="fileDrop" for="image">
+          <i class="bi bi-cloud-upload" style="font-size:1.3rem; display:block; margin-bottom:.4rem; color:var(--clr-gold-deep);"></i>
+          <span>Click to upload product image (PNG, JPG, WEBP)</span>
+        </label>
+        <input type="file" id="image" name="image" accept=".png,.jpg,.jpeg,.webp,.gif" style="display:none;">
+      </div>
+
+      <button type="submit" class="cl-btn cl-btn-primary cl-btn-block">Add to MyLocker</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

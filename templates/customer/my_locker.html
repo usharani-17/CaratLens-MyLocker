@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_status_macros.html" import status_badge, insurance_mini_badge %}
+{% block title %}MyLocker | CaratLens{% endblock %}
+{% block content %}
+<div class="cl-page">
+  <div class="cl-page-header">
+    <div class="cl-eyebrow">CaratLens</div>
+    <h1 class="cl-title">MyLocker</h1>
+    <p class="cl-subtitle">Your personal jewellery portfolio, automatically curated from your CaratLane purchases.</p>
+  </div>
+
+  <div class="cl-toolbar">
+    <div class="cl-pill-row" style="margin-bottom:0;">
+      {% for cat in categories %}
+        <a href="{{ url_for('customer.my_locker', category=cat, sort=active_sort) }}"
+           class="cl-pill {{ 'active' if cat == active_category }}">{{ cat }}</a>
+      {% endfor %}
+    </div>
+
+    <select class="cl-select" style="width:auto;" onchange="window.location.href=this.value">
+      <option value="{{ url_for('customer.my_locker', category=active_category, sort='recent') }}" {{ 'selected' if active_sort == 'recent' }}>Recently Purchased</option>
+      <option value="{{ url_for('customer.my_locker', category=active_category, sort='value') }}" {{ 'selected' if active_sort == 'value' }}>Highest Value</option>
+      <option value="{{ url_for('customer.my_locker', category=active_category, sort='appreciation') }}" {{ 'selected' if active_sort == 'appreciation' }}>Highest Appreciation</option>
+    </select>
+  </div>
+
+  {% if items %}
+  <div class="cl-item-grid">
+    {% for item in items %}
+    <div class="cl-item-card facet-card">
+      <div class="cl-item-image">
+        {% if item.image_url %}
+          <img src="{{ url_for('static', filename=item.image_url) }}" alt="{{ item.name }}">
+        {% else %}
+          <i class="bi bi-gem"></i>
+        {% endif %}
+      </div>
+      <div class="cl-item-body">
+        <div class="cl-flex" style="justify-content:space-between; align-items:center;">
+          <div class="cl-item-category">{{ item.category }}</div>
+          {{ status_badge(item) }}
+        </div>
+        <div class="cl-item-name">{{ item.name }}</div>
+        <div class="cl-item-meta">{{ item.purity }} &middot; {{ item.weight_grams }}g &middot; Purchased {{ item.purchase_date.strftime('%d %b %Y') }}</div>
+        <div style="margin-bottom:.7rem;">{{ insurance_mini_badge(insurance_scores[item.id]) }}</div>
+        <div class="cl-item-values">
+          <div class="cl-value-block">
+            <div class="cl-value-label">Purchased</div>
+            <div class="cl-value-amount">₹{{ '{:,.0f}'.format(item.purchase_price) }}</div>
+          </div>
+          <div class="cl-value-block" style="text-align:right;">
+            <div class="cl-value-label">Current</div>
+            <div class="cl-value-amount">₹{{ '{:,.0f}'.format(item.current_value) }}</div>
+          </div>
+        </div>
+        <div class="cl-value-change {{ 'cl-stat-delta up' if item.value_change >= 0 else 'cl-stat-delta down' }}" style="margin-bottom:.8rem;">
+          {{ '+' if item.value_change >= 0 else '' }}₹{{ '{:,.0f}'.format(item.value_change) }}
+          ({{ '{:+.1f}'.format(item.value_change_percent) }}%)
+        </div>
+        <a href="{{ url_for('customer.item_detail', item_id=item.id) }}" class="cl-btn cl-btn-primary cl-btn-block cl-btn-sm">View Details</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="cl-empty">
+    <i class="bi bi-gem"></i>
+    <h3>Nothing here yet</h3>
+    <p>Jewellery purchased from CaratLane will appear here automatically — no uploads needed.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

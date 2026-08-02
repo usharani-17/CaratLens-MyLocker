@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | CaratLens MyLocker{% endblock %}
+{% block content %}
+<div class="cl-page">
+  <div class="cl-page-header">
+    <div class="cl-eyebrow">CaratLens · MyLocker</div>
+    <h1 class="cl-title">Welcome back, {{ current_user.name.split(' ')[0] }}</h1>
+    <p class="cl-subtitle">Your personal jewellery portfolio, kept current the moment you purchase.</p>
+  </div>
+
+  <div class="cl-stat-grid">
+    <div class="cl-stat-card">
+      <div class="cl-stat-label">Total Jewellery Pieces</div>
+      <div class="cl-stat-value">{{ total_pieces }}</div>
+    </div>
+    <div class="cl-stat-card">
+      <div class="cl-stat-label">Total Purchase Value</div>
+      <div class="cl-stat-value">₹{{ '{:,.0f}'.format(total_purchase_value) }}</div>
+    </div>
+    <div class="cl-stat-card">
+      <div class="cl-stat-label">Current Estimated Value</div>
+      <div class="cl-stat-value">₹{{ '{:,.0f}'.format(total_current_value) }}</div>
+      <div class="cl-stat-delta {{ 'up' if portfolio_change >= 0 else 'down' }}">
+        <i class="bi {{ 'bi-arrow-up-right' if portfolio_change >= 0 else 'bi-arrow-down-right' }}"></i>
+        {{ '+' if portfolio_change >= 0 else '' }}₹{{ '{:,.0f}'.format(portfolio_change) }}
+      </div>
+    </div>
+    <div class="cl-stat-card">
+      <div class="cl-stat-label">Notifications</div>
+      <div class="cl-stat-value">{{ unread_notifications }}</div>
+      <a href="{{ url_for('customer.notifications') }}" class="cl-stat-delta" style="color:var(--clr-gold-deep);">View all &rarr;</a>
+    </div>
+  </div>
+
+  <div class="cl-toolbar">
+    <h2 class="cl-section-title" style="margin:0;">Recently Added</h2>
+    <a href="{{ url_for('customer.my_locker') }}" class="cl-btn cl-btn-outline cl-btn-sm">View Full MyLocker</a>
+  </div>
+
+  {% if recent_items %}
+  <div class="cl-item-grid">
+    {% for item in recent_items %}
+    <div class="cl-item-card facet-card">
+      <div class="cl-item-image">
+        {% if item.image_url %}
+          <img src="{{ url_for('static', filename=item.image_url) }}" alt="{{ item.name }}">
+        {% else %}
+          <i class="bi bi-gem"></i>
+        {% endif %}
+      </div>
+      <div class="cl-item-body">
+        <div class="cl-item-category">{{ item.category }}</div>
+        <div class="cl-item-name">{{ item.name }}</div>
+        <div class="cl-item-meta">{{ item.purity }} &middot; {{ item.weight_grams }}g</div>
+        <div class="cl-item-values">
+          <div class="cl-value-block">
+            <div class="cl-value-label">Current Value</div>
+            <div class="cl-value-amount">₹{{ '{:,.0f}'.format(item.current_value) }}</div>
+          </div>
+          <div class="cl-value-change {{ 'cl-stat-delta up' if item.value_change >= 0 else 'cl-stat-delta down' }}">
+            {{ '+' if item.value_change >= 0 else '' }}₹{{ '{:,.0f}'.format(item.value_change) }}
+          </div>
+        </div>
+        <a href="{{ url_for('customer.item_detail', item_id=item.id) }}" class="cl-btn cl-btn-outline cl-btn-block cl-btn-sm">View Details</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="cl-empty">
+    <i class="bi bi-gem"></i>
+    <h3>Your MyLocker is ready</h3>
+    <p>Once your first CaratLane purchase is recorded, it will appear here automatically.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

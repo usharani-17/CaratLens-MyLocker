@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Profile | CaratLens MyLocker{% endblock %}
+{% block content %}
+<div class="cl-page">
+  <div class="cl-page-header">
+    <div class="cl-eyebrow">CaratLens</div>
+    <h1 class="cl-title">Your Profile</h1>
+  </div>
+
+  <div class="cl-section-card" style="max-width:560px;">
+    <div class="cl-flex cl-gap-1" style="align-items:center; margin-bottom:1.4rem;">
+      <div class="cl-nav-avatar" style="width:56px; height:56px; font-size:1.4rem;">{{ current_user.name[0]|upper }}</div>
+      <div>
+        <div style="font-family:var(--font-display); font-size:1.3rem; font-weight:700;">{{ current_user.name }}</div>
+        <div class="cl-subtitle" style="margin:0;">{{ current_user.email }}</div>
+      </div>
+    </div>
+
+    <table style="width:100%; font-size:.9rem;">
+      <tr>
+        <td style="color:var(--clr-mist); padding:.6rem 0; border-top:1px solid rgba(20,18,15,.06);">Member Since</td>
+        <td style="text-align:right; font-weight:600; padding:.6rem 0; border-top:1px solid rgba(20,18,15,.06);">{{ current_user.created_at.strftime('%d %B %Y') }}</td>
+      </tr>
+      <tr>
+        <td style="color:var(--clr-mist); padding:.6rem 0; border-top:1px solid rgba(20,18,15,.06);">Jewellery Pieces</td>
+        <td style="text-align:right; font-weight:600; padding:.6rem 0; border-top:1px solid rgba(20,18,15,.06);">{{ current_user.jewellery_items.count() }}</td>
+      </tr>
+      <tr>
+        <td style="color:var(--clr-mist); padding:.6rem 0; border-top:1px solid rgba(20,18,15,.06);">Total Portfolio Value</td>
+        <td style="text-align:right; font-weight:600; padding:.6rem 0; border-top:1px solid rgba(20,18,15,.06);">₹{{ '{:,.0f}'.format(current_user.portfolio_current_value) }}</td>
+      </tr>
+    </table>
+  </div>
+</div>
+{% endblock %}
